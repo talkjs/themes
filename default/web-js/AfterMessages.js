@@ -1,4 +1,8 @@
-import { html, getPhotoUrlWithFallback } from "@talkjs/web-components";
+import {
+  html,
+  getPhotoUrlWithFallback,
+  TranslationAttribution,
+} from "@talkjs/web-components";
 /** @import { AfterMessagesProps } from "@talkjs/web-components"; */
 
 /**
@@ -7,14 +11,45 @@ import { html, getPhotoUrlWithFallback } from "@talkjs/web-components";
  * @param {AfterMessagesProps} props
  */
 export function AfterMessages({ common }) {
+  // The message list uses column-reverse, so the first element appears at the bottom.
+  return html`
+    <${TranslationToggle} common=${common} />
+    <${TypingIndicator} common=${common} />
+  `;
+}
+
+function TranslationToggle({ common }) {
+  const { showTranslationToggle, translationEnabled } = common;
+  if (!showTranslationToggle && !translationEnabled) return null;
+
+  return html`
+    <div className="t-translation-box">
+      ${translationEnabled &&
+      html`
+        <${TranslationAttribution} t=${common.t} />
+      `}
+      ${showTranslationToggle &&
+      html`
+        <button
+          type="button"
+          className="t-translation-toggle"
+          onClick=${() =>
+            common.chatbox.setTranslationEnabled(!translationEnabled)}
+        >
+          ${translationEnabled
+            ? common.t.DISABLE_TRANSLATION
+            : common.t.ENABLE_TRANSLATION}
+        </button>
+      `}
+    </div>
+  `;
+}
+
+function TypingIndicator({ common }) {
   const { typing, theme } = common;
+  if (!typing.many && typing.users.length === 0) return null;
+
   const { Avatar } = theme;
-
-  // If there's nobody typing, don't render anything.
-  if (!typing.many && typing.users.length === 0) {
-    return null;
-  }
-
   const avatars = typing.many
     ? html`
         <div className="t-theme-avatar">5+</div>

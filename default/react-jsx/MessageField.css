@@ -235,7 +235,8 @@
   outline: 0;
 }
 
-.t-theme-message-field .t-editor .t-mention {
+.t-theme-message-field .t-editor .t-mention,
+.t-theme-message-field .t-editor .t-autolink {
   color: var(--t-color-brand-primary);
 }
 
